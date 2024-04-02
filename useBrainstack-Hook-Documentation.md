@@ -82,3 +82,100 @@ useOn('INCREMENT', () => {
   // Additional logic...
 }, []);
 ```
+
+To create a BrainStack instance with options, utilize the `BrainStackProvider`, and then use the `useBrainStack` hook within your application, follow the steps outlined below. This example demonstrates how to set up the `@brainstack/react` library in a React application, configure it with custom options, and access the BrainStack context within a component.
+
+### Step 1: Installation
+
+First, ensure that `@brainstack/react` is installed in your project. If not, you can add it using npm or yarn:
+
+```bash
+npm install @brainstack/react
+# or
+yarn add @brainstack/react
+```
+
+### Step 2: Creating a BrainStack Instance
+
+Use the `createBrainstack` function to create a new BrainStack instance with customized options. This function will return a `BrainStackProvider` component and the `useBrainStack` hook that you can use throughout your application.
+
+```javascript
+// src/BrainStackConfig.js
+import React from 'react';
+import { createBrainstack } from '@brainstack/react';
+
+// Define custom options for your BrainStack instance
+const options = {
+  eventHubOptions: [],  // Custom event hub options (if any)
+  stateOptions: { count: 1 },  // Initial state options
+  loggerOptions: [5],  // Logger options for verbosity level
+  authIntegration: {
+    // Authentication integration settings (if needed)
+  },
+};
+
+// Create the BrainStack instance
+const { BrainStackProvider, useBrainStack } = createBrainstack(options);
+
+export { BrainStackProvider, useBrainStack };
+```
+
+### Step 3: Wrapping Your Application with `BrainStackProvider`
+
+Wrap your application or the relevant part of your application with the `BrainStackProvider`. This step is crucial as it provides the necessary context for the `useBrainStack` hook.
+
+```javascript
+// src/App.js
+import React from 'react';
+import { BrainStackProvider } from './BrainStackConfig';
+import BrainStackApp from './BrainStackApp';
+
+const App = () => {
+  return (
+    <BrainStackProvider>
+      <BrainStackApp />
+    </BrainStackProvider>
+  );
+};
+
+export default App;
+```
+
+### Step 4: Using `useBrainStack` in Your Application
+
+Now, you can use the `useBrainStack` hook within any component that is a child of `BrainStackProvider` to access and manipulate the global state, listen to events, and use the logging functionality.
+
+```javascript
+// src/BrainStackApp.js
+import React from 'react';
+import { useBrainStack } from './BrainStackConfig';
+
+const BrainStackApp = () => {
+  const { store, log, useOn, createEventHandlerMutator, getValue } = useBrainStack();
+
+  // Example: Registering an event handler
+  useOn('INCREMENT', () => {
+    log.info('INCREMENT event received!');
+    store.mutate((s) => ({ count: s.count + 1 }));
+  });
+
+  // Example: Accessing global state
+  const count = getValue('count');
+
+  // Example: Mutating global state
+  const updateName = createEventHandlerMutator('user.name');
+
+  return (
+    <div>
+      <h1>BrainStack App</h1>
+      <p>Count: {count}</p>
+      <input type="text" placeholder="Enter your name" onChange={updateName} />
+      <button onClick={() => store.emit('INCREMENT')}>Increment</button>
+    </div>
+  );
+};
+
+export default BrainStackApp;
+```
+
+This setup demonstrates how to integrate `@brainstack/react` into your application, providing a powerful, event-driven state management system that enhances real-time collaboration features.
