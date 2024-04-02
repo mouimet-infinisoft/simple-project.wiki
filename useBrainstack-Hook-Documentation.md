@@ -43,7 +43,7 @@ This context object contains properties and methods exposed by `useBrainstack`, 
 
 ## Integration Points
 
-- **BrainStackProvider**: Components using `useBrainstack` must be wrapped in a `BrainStackProvider` to access the BrainStack context.
+- **BrainStackProvider**: Components using `useBrainstack` must be wrapped in a `BrainStackProvider` to access the BrainStack context must be placed within `RootLayout` at `app/layout.tsx`.
 - **Event Handlers and State Mutations**: `useBrainstack` integrates closely with UI components for handling events and state mutations, facilitating a reactive user interface.
 
 ## Error Handling
