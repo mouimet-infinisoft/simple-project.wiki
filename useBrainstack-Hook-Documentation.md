@@ -1,5 +1,3 @@
-# `useBrainstack` Hook Documentation
-
 ## Overview
 
 `useBrainstack` is a custom React hook provided by the `@brainstack/react` library, designed to facilitate state management and event-driven interactions in React applications. It serves as the primary interface for components to interact with the global state and event hub provided by BrainStack.
