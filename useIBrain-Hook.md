@@ -42,9 +42,7 @@ const useIBrain = (apiKey: string, aiIntegration: 'openai' | 'togetherai'): {
 
 `useIBrain` emits and listens for a variety of events within the BrainStack ecosystem:
 
-- **taskCreated**: Emitted when a new task is created based on AI recommendations.
-- **toolInvoked**: Indicates when a tool is invoked as part of task processing.
-- **communicationUpdate**: Broadcasts updates in communication, reflecting AI responses or user inputs.
+- **ibrain.speak**: Emitted when iBrain speaks.
 
 ### Data Structures
 
