@@ -14,7 +14,10 @@ This scenario illustrates a dynamic interaction where iBrain engages with a user
 ### Trigger:
 The user initiates a complex inquiry that requires additional context or clarification for iBrain to provide an accurate response.
 
-### Workflow Steps:
+### Workflow
+
+![](https://cdn-0.plantuml.com/plantuml/dpng/XTB1JiCm30RWUvx2tBO3Bx0TcBXnGGY91p3ftzNGESNEDktjIPjEAcA2dHRL-VxVLNUUsVBnq8UxtE40uhFV9sFT8qoFmkRDOIGgMJZ3wUi8kso3jBHwcayKqs7eaV6mfg8ehJIj0vNVHXwDHOdzqwbDHh5darOYPqcwdMP6QSg8tHZhvCVt3yHyjIxmYYr1GoDMXfnoecIo5-M-jgagUiSeFoSo-93KyISuMDcXSBmlfv_4wtoVn0mzJgp_TIizFFllPQkv44lgIHeqD_j4kCC9sh56D8ljwkHBlUpJwpTqK9SJYDNFi3bE6sb33QrTRqKiv8LwTQhXEGrXL_wFtyet)
+
 #### User Actions:
 1. The user poses a complex question to iBrain, e.g., "How can I optimize my digital marketing strategy?"
 
@@ -32,6 +35,42 @@ The user initiates a complex inquiry that requires additional context or clarifi
 ### Alternative Paths:
 - **User Provides Immediate Detailed Response**: If the user's follow-up response directly answers iBrain's clarification question, the task progresses without needing to enter a "waiting_user" status.
 - **Misunderstanding or Irrelevant Response**: If the user's response is not relevant to the expected context, iBrain attempts to clarify the misunderstanding and guide the conversation back on track.
+
+### Workflow Possibilities
+
+Within the dynamic interaction between the user and iBrain, several pathways can emerge based on user responses and system checks. This section outlines five main possibilities within the workflow, detailing how each path unfolds from the trigger event.
+
+#### 1. Direct Query Processing
+- **Description**: The user's initial query is complete and clear enough for iBrain to process without needing further clarification.
+- **Flow**: 
+  - User submits a complete query.
+  - iBrain processes the query directly and provides an answer.
+
+#### 2. Request for Clarification
+- **Description**: The initial query lacks details, prompting iBrain to ask for clarification.
+- **Flow**:
+  - User submits an incomplete query.
+  - iBrain requests additional information.
+  - Depending on the user's next action, this path can branch into the following scenarios.
+
+#### 3. User Changes Subject
+- **Description**: Upon being asked for clarification, the user changes the subject or asks a new question.
+- **Flow**:
+  - iBrain attempts to redirect the conversation back to the original query, maintaining the context of the initial request.
+
+#### 4. User Provides Irrelevant or No Response
+- **Description**: The user either does not respond to the clarification request or provides an irrelevant answer.
+- **Flow**:
+  - **No Response**: iBrain re-prompts the user up to 2 times before closing the inquiry or changing strategy.
+  - **Irrelevant Response**: iBrain clarifies that the response did not address the query and asks again for relevant information, following a similar re-prompt strategy as with no response.
+
+#### 5. User Engages with Clarification Request
+- **Description**: The user provides the requested information, enabling iBrain to process the enhanced query.
+- **Flow**:
+  - User submits additional details as requested.
+  - iBrain processes the enhanced query with the new information and provides a comprehensive answer.
+
+These pathways represent the core interactions within the scenario, each leading to different outcomes based on user actions and system responses. The design of iBrain accommodates these dynamic flows, ensuring a flexible and user-centric conversational experience.
 
 ### Error Handling:
 - Connectivity issues or AI processing errors trigger fallback responses, ensuring the user is informed of the situation.
