@@ -59,3 +59,48 @@
 - iBrain: "Yes, I'm here. How can I assist you today?"
 
 This structured documentation provides a clear overview of a basic yet fundamental interaction within the system, ensuring that stakeholders understand the flow and capabilities of iBrain in responding to user queries.
+
+## UML Sequence Diagram
+
+![](https://cdn-0.plantuml.com/plantuml/dpng/RP31Ri8m38RlUGglTthWo663JJiWmMMm1mZ5WeWswMn7h9lsxeiRJGigjph-x7w_booM97QjUP0pTWZsohD0rf_GzAdZ6jTRB_3EI3SFLMJSzOZDURx7Jwd0CXJrX7q9NHUzQwouuBVMsnFIEAIDN4z_i7ucw_o8vSzROhM6JJADQHQsuOZjIAxMc-raaphjGnOSANsOvzeOJGUpnpB08gqdX254I8SXVAfCqLMu45_0Q-S4Aiw49A8cvDWAV6lnKvc2rk4Svs-kAOzJ9rsgFLuhaodbDTG2TkYF31yHQJ3wKcvwGuda6GYv3vwn6BvZwWxQhCMsbubRSPhxWjPblGBKERrYSXnyEXYxB_ntWODjBY01D9fPfXInQty1)
+
+```
+@startuml
+participant User
+participant "useSpeech2Text" as Speech2Text
+participant "useCommunicationManager" as CommManager
+participant "useIBrain" as IBrain
+participant "AI Language Model" as AILM
+participant "useTextToSpeech" as Text2Speech
+
+User -> Speech2Text: "Are you there?"
+Speech2Text -> CommManager: Emit "speech2text.result {text}"
+CommManager -> IBrain: Emit "communication.user.new"
+IBrain -> AILM: Sends query
+AILM -> IBrain: Returns response
+IBrain -> CommManager: Emit "ibrain.talk"
+CommManager -> Text2Speech: Emit "communication.ai.new"
+Text2Speech -> User: Synthesizes response back to user
+
+@enduml
+```
+
+### Explanation of Each Step:
+
+1. **User to useSpeech2Text:** The user initiates the interaction by asking, "Are you there?" This could be through a voice command captured by the `useSpeech2Text` hook.
+
+2. **useSpeech2Text to useCommunicationManager:** Once the speech is converted to text, `useSpeech2Text` emits a `speech2text.result` event with the transcribed text. The `useCommunicationManager` listens for this event.
+
+3. **useCommunicationManager to useIBrain:** Upon receiving the transcribed text, `useCommunicationManager` creates a communication object with a timestamp, role "user", and content. It then emits a `communication.user.new` event.
+
+4. **useIBrain hears the communication:** The `hear` method in `useIBrain` is subscribed to `communication.user.new` events. When it receives a message, it constructs the prompt according to the arguments and creates a chat message to be processed by the AI Language Model (LLM).
+
+5. **useIBrain to AI Language Model and back:** `useIBrain` sends the constructed prompt to the AI Language Model for processing. The model processes the prompt and returns an answer. Since there's no tool call in this scenario, `useIBrain` takes the answer directly.
+
+6. **useIBrain to useCommunicationManager:** `useIBrain` then emits an `ibrain.talk` event with the AI's response.
+
+7. **useCommunicationManager processes AI's response:** Upon receiving the `ibrain.talk` event, `useCommunicationManager` processes the AI's message, updates the communication history with the role "assistant", and emits a `communication.ai.new` event.
+
+8. **useTextToSpeech synthesizes the response back to the user:** Finally, the `useTextToSpeech` hook listens for `communication.ai.new` events. It extracts the message from the event and uses the Web Speech API's SpeechSynthesis interface to synthesize the AI's response back to the user.
+
+This sequence diagram outlines the flow of data and events from the user's initial query to the AI's response being spoken back to the user, showcasing the interaction between different hooks and components in the system.
