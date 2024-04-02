@@ -2,7 +2,7 @@
 
 This document outlines the file structure for a Next.js application that differentiates between public and protected content, organizes serverless functions by category, and centralizes hooks for easy management. The structure is designed to support a clear separation of concerns and streamline the development process.
 
-### Detailed File Structure
+#### Detailed File Structure
 
 ```
 - app/
@@ -14,6 +14,12 @@ This document outlines the file structure for a Next.js application that differe
       - page.tsx (Listing Page for Tools)
       - [toolName]/
         - page.tsx (Specific Tool Detail Page)
+    - microapp/
+      - [microappName]/
+        - page.tsx (Microapp Specific Page)
+        - layout.tsx (Microapp Specific Layout)
+        - tools/
+          - page.tsx (Listing Page for Microapp Specific Tools)
   - api/
     - [category]/
       - route.ts (Serverless Function for Each API Category)
@@ -31,44 +37,20 @@ This document outlines the file structure for a Next.js application that differe
     - ... (CSS or SCSS files for styling)
 ```
 
-### Key Directories and Files Explanation
+#### Key Directories and Files Explanation
 
-#### `/app/page.tsx`
+- **/app/protected/microapp/[microappName]/page.tsx**: Serves as the entry point for each microapp, tailored to specific domain functionalities and user interactions.
+- **/app/protected/microapp/[microappName]/layout.tsx**: Defines the layout for a microapp, ensuring that each microapp can have a unique look and feel while still being part of the larger application.
+- **/app/protected/microapp/[microappName]/tools/page.tsx**: Lists the tools available within a specific microapp, allowing users to access tools that are relevant to the microapp's domain.
 
-- **Landing Page**: The main entry point for all visitors, showcasing the public face of your application.
+#### Microapp Architecture
 
-#### `/app/layout.tsx`
+Each microapp is designed to operate within its specific context, leveraging a customized `useIBrain` hook for AI interactions and a `useCommunicationManager` for managing communications, both tailored to the microapp's domain. This design allows for:
 
-- **RootLayout**: This file contains the `RootLayout` component, which is used to wrap the content of your pages, providing a consistent layout across your application. It's crucial for embedding global components like headers, footers, and navigation menus that persist across different views.
+- **Domain-Specific Functionality**: Each microapp can focus on delivering features and tools relevant to its domain, enhancing user experience and feature discoverability.
+- **Shared Global State**: Despite the encapsulation, microapps benefit from the shared global state managed by BrainStack, particularly for communication history and knowledge base, ensuring coherence and continuity across the application.
+- **Event-Driven Integration**: Microapps interact with the broader application ecosystem through BrainStack's event hub, enabling complex workflows and task management without tightly coupling components.
 
-#### `/app/protected/page.tsx`
+#### Conclusion
 
-- **Authenticated User Homepage**: The main page for authenticated users, serving as the dashboard or hub after successful login.
-
-#### `/app/protected/tools/page.tsx`
-
-- **Tools Listing Page**: Displays a list of available tools for authenticated users, providing entry points to each specific tool's detail page.
-
-#### `/app/protected/tools/[toolName]/page.tsx`
-
-- **Specific Tool Detail Page**: Dedicated page for each tool, accessible by navigating from the tools listing page. The `[toolName]` directory is dynamic, allowing for scalability as more tools are added.
-
-#### `/app/api/[category]/route.ts`
-
-- **Serverless Functions**: Organized by category within the `api` directory, these serverless functions handle backend operations, API requests, and data management. Each `route.ts` file corresponds to a specific API endpoint or functionality.
-
-#### `/app/hooks/`
-
-- **Custom Hooks**: Centralizes logic and state management hooks, including authentication (`useAuth.ts`) and BrainStack integration (`useBrainStack.ts`), among others. This directory streamlines hook management and reuse across components.
-
-#### `/app/components/`
-
-- **Reusable UI Components**: Contains all UI components that can be reused throughout the application, enhancing consistency and reducing code duplication.
-
-#### `/app/contexts/BrainStackContext.tsx`
-
-- **BrainStack Context**: Provides the BrainStack context, enabling components to access and manipulate the global state and subscribe to events within the BrainStack ecosystem.
-
-### Conclusion
-
-This file structure is designed to support the development of a scalable and maintainable Next.js application, with a clear distinction between public and protected content, organized serverless functions, and a centralized location for hooks and components. The inclusion of `layout.tsx` with `RootLayout` ensures a consistent layout strategy across the application, while the structured approach to organizing protected content and tools facilitates feature development and user access management.
+This architecture aims to balance modularity and integration, allowing developers to build focused microapps that benefit from shared services and state management. By structuring the application around microapps, you can scale complexity horizontally, adding new domains and functionalities as separate microapps, while maintaining simplicity within each microapp's context. This approach fosters both development efficiency and a seamless user experience across diverse functionalities.
