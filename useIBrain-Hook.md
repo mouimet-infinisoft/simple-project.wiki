@@ -89,6 +89,90 @@ addSensoryInput(input: TIBrainAddSensoryInput<ActionType, EventType>): void;
 ## Events
 `useIBrain` emits and listens for a variety of events within the BrainStack ecosystem to facilitate communication between the AI model, the application, and the user.
 
+
+### TypeScript Types Definition
+
+First, let's define the types that will be used by the `createUseIBrain` factory function:
+
+```typescript
+// Defines the structure of a tool, including its execution function
+interface ToolDefinition<TArgs, TResult> {
+  name: string;
+  description: string;
+  execute: (args: TArgs) => Promise<TResult>;
+}
+
+// Defines the structure for registering sensory inputs
+interface TIBrainAddSensoryInput<E, A, TArgs, TResult> {
+  eventType: E;
+  actionType: A;
+  tools: ToolDefinition<TArgs, TResult>[];
+}
+
+// Defines the input parameters for initializing useIBrain
+interface TIBrainInput {
+  apiKey: string;
+  aiIntegration: 'openai' | 'togetherai';
+}
+
+// Defines the output of the createUseIBrain factory function
+interface TIBrainOutput<E, A, TArgs, TResult> {
+  addSensoryInput: (input: TIBrainAddSensoryInput<E, A, TArgs, TResult>) => void;
+}
+```
+
+### Factory Function Definition
+
+With the types defined, we can now create the `createUseIBrain` factory function. This function will initialize the useIBrain hook with the necessary API key and AI integration settings. It will return an object containing the `addSensoryInput` method, which allows for dynamic registration of sensory inputs based on the specified event and action types, along with the relevant tools.
+
+```typescript
+function createUseIBrain<E, A, TArgs, TResult>(
+  config: TIBrainInput
+): TIBrainOutput<E, A, TArgs, TResult> {
+  // Initialization logic here...
+  // For example, setting up the connection with the OpenAI API using the provided apiKey and aiIntegration
+
+  const addSensoryInput = (input: TIBrainAddSensoryInput<E, A, TArgs, TResult>): void => {
+    // Registration logic for sensory inputs...
+    // This could involve setting up event listeners for the specified eventType
+    // and defining the behavior based on the actionType and tools provided
+  };
+
+  // Return the interface with the addSensoryInput method
+  return { addSensoryInput };
+}
+```
+
+### Usage Example
+
+Here's an example of how the `createUseIBrain` factory function might be used within a microapp to register sensory inputs and define custom AI interactions:
+
+```typescript
+// Define a tool for processing user messages
+const processUserMessageTool: ToolDefinition<{ message: string }, void> = {
+  name: "processUserMessage",
+  description: "Processes a user message",
+  execute: async ({ message }) => {
+    console.log(`Processing message: ${message}`);
+    // Additional logic to process the message...
+  },
+};
+
+// Initialize useIBrain with API key and AI integration
+const { addSensoryInput } = createUseIBrain<"communication.user.new", "hear", { message: string }, void>({
+  apiKey: "your-openai-api-key",
+  aiIntegration: "openai",
+});
+
+// Register a sensory input for handling new user communications
+addSensoryInput({
+  eventType: "communication.user.new",
+  actionType: "hear",
+  tools: [processUserMessageTool],
+});
+```
+
+
 ## Data Structures
 - **TIBrainInput**: Configuration for initializing `useIBrain`.
 - **TIBrainOutput**: The output interface of the `createUseIBrain` factory function.
@@ -158,5 +242,116 @@ microAppIBrain.addSensoryInput({
   tools: [/* Array of tools relevant to this microapp */],
 });
 ```
+## Implementation Example
 
+To illustrate a microapp implementation of `useIBrain` with complete TypeScript typings and an example use case, let's consider a microapp designed for customer support. This microapp aims to automatically respond to user queries by leveraging AI capabilities.
+
+### Step 1: Define Tool Types and Implementations
+
+First, we define the types for the tools that our microapp will use to process and respond to user queries.
+
+```typescript
+interface QueryArgs {
+  query: string;
+}
+
+interface QueryResult {
+  answer: string;
+}
+
+// Tool for fetching an answer to a user query
+const fetchAnswerTool: ToolDefinition<QueryArgs, QueryResult> = {
+  name: "fetchAnswer",
+  description: "Fetches an answer for a given user query",
+  execute: async ({ query }) => {
+    // Simulate fetching an answer from an AI service
+    const answer = `This is a simulated answer for: ${query}`;
+    return { answer };
+  },
+};
+```
+
+### Step 2: Initialize `useIBrain` for the Microapp
+
+Next, we initialize `useIBrain` for our customer support microapp, specifying the API key and AI integration, and then register the sensory input for handling user queries.
+
+```typescript
+// Assuming createUseIBrain is imported from our library
+import { createUseIBrain } from './useIBrain';
+
+// Define the event and action types for our microapp
+type EventType = 'communication.user.query';
+type ActionType = 'respond';
+
+// Initialize useIBrain with the necessary configuration
+const { addSensoryInput } = createUseIBrain<EventType, ActionType, QueryArgs, QueryResult>({
+  apiKey: "your-openai-api-key",
+  aiIntegration: "openai",
+});
+
+// Register the sensory input for responding to user queries
+addSensoryInput({
+  eventType: "communication.user.query",
+  actionType: "respond",
+  tools: [fetchAnswerTool],
+});
+```
+
+### Step 3: Implementing the Microapp Logic
+
+Now, let's implement the logic for our microapp. This involves setting up the event listener for user queries and using the registered tools to process and respond to these queries.
+
+```typescript
+// Example function to simulate receiving a user query
+function onUserQueryReceived(query: string) {
+  // Simulate emitting an event that our useIBrain hook listens for
+  // In a real application, this would involve interacting with the BrainStack event system
+  const eventType: EventType = "communication.user.query";
+  const actionType: ActionType = "respond";
+  const queryArgs: QueryArgs = { query };
+
+  // Directly calling the tool for simplicity in this example
+  // In a real scenario, this would be handled by the useIBrain logic based on the event and action type
+  fetchAnswerTool.execute(queryArgs).then((result) => {
+    console.log(result.answer);
+    // Further logic to display the answer to the user
+  });
+}
+
+// Simulate receiving a user query
+onUserQueryReceived("What are your opening hours?");
+```
+
+### Complete TypeScript Typings
+
+For completeness, here are the TypeScript typings used in the `useIBrain` implementation:
+
+```typescript
+interface ToolDefinition<TArgs, TResult> {
+  name: string;
+  description: string;
+  execute: (args: TArgs) => Promise<TResult>;
+}
+
+interface TIBrainAddSensoryInput<E, A, TArgs, TResult> {
+  eventType: E;
+  actionType: A;
+  tools: ToolDefinition<TArgs, TResult>[];
+}
+
+interface TIBrainInput {
+  apiKey: string;
+  aiIntegration: 'openai' | 'togetherai';
+}
+
+interface TIBrainOutput<E, A, TArgs, TResult> {
+  addSensoryInput: (input: TIBrainAddSensoryInput<E, A, TArgs, TResult>) => void;
+}
+```
+
+This example demonstrates how a microapp can leverage the `useIBrain` hook to dynamically interact with AI models and process user inputs with a high degree of customization and flexibility. The `addSensoryInput` method allows the microapp to specify how it should respond to different types of events, making it adaptable to various use cases within the broader application ecosystem.
+
+## Conclusion
 This specification outlines the dynamic and modular approach of `useIBrain` in integrating AI capabilities into microapps, enhancing the system's adaptability and intelligence across different domains.
+
+
