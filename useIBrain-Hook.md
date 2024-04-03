@@ -15,6 +15,23 @@
 
 ![](https://cdn-0.plantuml.com/plantuml/dpng/TLJDRjiy4BphAVRpvNC0nxsxS14t3Le3SHkqwQsNBRMc24jBTRbCuZvzAL9ngi2z2PpPcTaVw2eeYiQkhVxJXZg21is1fEhJgpEkHrRu7buzp6AWxNj1npF00ELpohZ7S80TCbgIJ1eUTbPUiRnl2ve-fj1c2xV8DYO1sFcQ2c-plTrLrNeDMtRgi7M_KPrdMA-h8ILSlXlJh5uO18zE6zZSRU50Hq2kammuLhAIgxFWXoDZvmny8mvUZgcyZmfVoRgWSZ8fud_R50O9XB7G3ONX1y-nhaUnh7MHRMuUY1K-fH2jOtikzxquQqc0CdDEIxjSmCpuheliJ4woZ85aoVGuAwBNdfMUD68BT-8DXP2qpyUz5jmhzEAxNj_yYYJ7bDInQMDD0KmHMa3ZWgRW2z2qc51SDjj_gUUrh9xHYNerGDDvQHG6eT1x3bHcJyQ5OS8xF0pQo7M-2FWONOriQEAMeLKgKfBECG6do80cx-Wd1gh1SuvqSicAkPLgu3sWKZcvx98an-jSmPT-aC6sFO8H6dXfpA093h3t0liesf2CTk4aK3BTT4xBuWfxP47h3WIX9pmiGEYIsAAb1P2QPLNJD58QI8u3DqzaulFXZG5FLYDAOxIvsmFoyG8mG4-IU_q_-NhhpBJbitxNQM4jdRpIy-HcNj3vPm-r4p8AaujyUseLXK0RyT4sOpRaUfn9kgChudhus_m1)
 
+### Lifecycle Steps
+1. **Initialization**: The `useIBrain` hook is initialized with an API key and AI integration setting. This setup configures the hook to communicate with the AI language model and prepares it for dynamic interaction within the application.
+
+2. **Dynamic Sensory Input Registration**: Through the `addSensoryInput` method, `useIBrain` allows for the dynamic registration of sensory inputs. These inputs are associated with specific events and actions, enabling customized AI interactions for each microapp.
+
+3. **Event Handling**: When a registered event occurs, `useIBrain` triggers the corresponding action (e.g., "hear", "think", "talk") based on the event's associated action type. This step is crucial for processing user inputs and navigating the decision-making process.
+
+4. **Contextual Processing**: For each triggered action, `useIBrain` crafts a prompt or query that incorporates the event's context, interaction history, current state of awareness, and any relevant tools from the toolset. This crafted prompt is then processed by the AI language model (LLM).
+
+5. **AI Processing**: The AI language model processes the prompt/query and returns a response. This response is used to determine the next steps in the interaction process.
+
+6. **Decision Making and Tool Guidance**: Based on the AI's response and the available tools, `useIBrain` determines the next action. This could involve utilizing a specific tool from the toolset, updating the state of awareness, or executing a default behavior if no specific tool applies.
+
+7. **Task Execution**: If further actions are required, `useIBrain` may create new tasks for execution. These tasks are managed by the Task Manager and executed as per the tool's logic.
+
+8. **Completion**: The process concludes with the completion of tasks and the execution of the determined actions. There is no direct communication back to `useIBrain`; actions are carried out through tasks and events.
+
 ```plantuml
 @startuml
 !theme hacker
@@ -80,6 +97,44 @@ addSensoryInput(input: TIBrainAddSensoryInput<ActionType, EventType>): void;
 ## Integration Points
 - **BrainStack**: For managing state and events, crucial for orchestrating complex workflows and AI interactions.
 - **Microapps**: Each microapp can utilize `useIBrain` to define its interaction model with the AI based on its domain-specific needs.
+
+## Task AI Request
+
+```typescript
+function createTaskAiRequest<TArgs, TResult>(
+  description: string,
+  prompt: string,
+  tools: ToolDefinition<TArgs, TResult>[],
+  options: TaskOptions
+): Task {
+  return {
+    id: generateUniqueId(),
+    description,
+    executeFn: async (abortSignal: AbortSignal) => {
+      try {
+        const response = await openAI.createCompletion({
+          prompt,
+          max_tokens: 50,
+          stop: ["\n"],
+          signal: abortSignal,
+        });
+        // Process the response with the tools
+        for (const tool of tools) {
+          // Assume the response contains data that matches the tool's expected arguments
+          const toolArgs = extractToolArgsFromResponse<TArgs>(response, tool.parameters);
+          await tool.execute(toolArgs);
+        }
+      } catch (error) {
+        if (options.onAbort) options.onAbort();
+        console.error("Task aborted or failed", error);
+      }
+    },
+    status: 'Pending',
+    createdAt: new Date(),
+    options,
+  };
+}
+```
 
 ## Error Handling
 Implements robust error handling for AI interactions, tool invocations, and task management, utilizing BrainStack's event system for broadcasting errors and managing fallbacks.
