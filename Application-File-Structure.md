@@ -53,9 +53,11 @@ This document outlines the file structure for a Next.js application that differe
     - useAuth.ts (Authentication Hook)
     - useBrainStack.ts (BrainStack Integration Hook)
     - useSpeech2Text.ts 
-    - useSpeech2Text.ts 
-    - useSpeech2Text.ts 
-    - ... (Other Custom Hooks)
+    - useText2Speech.ts 
+    - useTaskManager.ts 
+    - useCommunicationManager.ts
+  - factories/
+    - createUseIBrain.ts
   - components/
     - ... (Reusable UI Components)
   - contexts/
