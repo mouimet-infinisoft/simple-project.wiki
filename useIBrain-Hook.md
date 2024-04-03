@@ -13,7 +13,7 @@
 
 ## Lifecycle
 
-![](https://cdn-0.plantuml.com/plantuml/dpng/TLJDRjiy4BphAVRpvNC0nxsxS14t3Le3SHkqwQsNBRMc24jBTRbCuZvzAL9ngi2z2PpPcTaVw2eeYiQkhVxJXZg21is1fEhJgpEkHrRu7buzp6AWxNj1npF00ELpohZ7S80TCbgIJ1eUTbPUiRnl2ve-fj1c2xV8DYO1sFcQ2c-plTrLrNeDMtRgi7M_KPrdMA-h8ILSlXlJh5uO18zE6zZSRU50Hq2kammuLhAIgxFWXoDZvmny8mvUZgcyZmfVoRgWSZ8fud_R50O9XB7G3ONX1y-nhaUnh7MHRMuUY1K-fH2jOtikzxquQqc0CdDEIxjSmCpuheliJ4woZ85aoVGuAwBNdfMUD68BT-8DXP2qpyUz5jmhzEAxNj_yYYJ7bDInQMDD0KmHMa3ZWgRW2z2qc51SDjj_gUUrh9xHYNerGDDvQHG6eT1x3bHcJyQ5OS8xF0pQo7M-2FWONOriQEAMeLKgKfBECG6do80cx-Wd1gh1SuvqSicAkPLgu3sWKZcvx98an-jSmPT-aC6sFO8H6dXfpA093h3t0liesf2CTk4aK3BTT4xBuWfxP47h3WIX9pmiGEYIsAAb1P2QPLNJD58QI8u3DqzaulFXZG5FLYDAOxIvsmFoyG8mG4-IU_q_-NhhpBJbitxNQM4jdRpIy-HcNj3vPm-r4p8AaujyUseLXK0RyT4sOpRaUfn9kgChudhus_m1)
+![](https://cdn-0.plantuml.com/plantuml/dpng/dPFDRjjA38NtUWfUhnB0rzqRSH0tJLe3CHeaARefKB0ZMXv4ugZpayHz-WurKYQoYYwwCIJoupaKILyuZzQ7fYx-ytjg2FQe7iaMROngfLja3rkjh5ctxIWu2uusxorgdW4wI8yJeelU-wZPKVbrGdOcH_XHR5ppW2vHyZ1DmHOPAxAloBQoOsgzWHlaAaGAjgQakaFNcvljaPenAIKFHR5QmOQrrrZhN-YrOLYjYc54yFzvFufbfkWRdwnlD_18XtdK1ysUAjlLddPw7mwCZLPmJ-oCFSJADdYueqexRryzaguuv94iUueikBvOIx6BbbYMlM2dbwokdeWzV48kQysLo6Qnjyq_M5rLP84w_eGMrM8ECsMQ9h1MNK-BuCWkc9vdIVhIiASN7x26MsiKETSvvCQp-gN5dOVMcgRrxtu6ieVOhsPLXv8Sg2GqXxrstjWuD1ydx-RGo9G1dz4IavC0ZWAd1Igldz1JEefiBAzYIqDEzd17qThvCIPtieHrMQxTWPK4vEDIpTKBgJ2iesUp-XL7kK1mIrpAbyUPUffYQscHKbQafPFnl8GJNavnEUH6qoeabINlo0VBOCcrXXsbcoAbdRIwnKVHHIwx0uQFGPV8Yh9JaibE7NQ9TJfsUHjzUHwof0hv6StkSojWB3-0IWDdUWOVqmvsni8kMByd2wY4SuF0qRzT1jfedtRUi-aQSyKKnWcSj_SL8t5sDhHtVlx7BGgbkVh-nP7jbtJKcB3IGU-v8of_I5ZynWR5lnJbXgy7wEzDvytbgojflAJq_spQcjwUxsXjrphgJyibNrmGbw6fVmC0)
 
 ### Lifecycle Steps
 1. **Initialization**: The `useIBrain` hook is initialized with an API key and AI integration setting. This setup configures the hook to communicate with the AI language model and prepares it for dynamic interaction within the application.
@@ -30,50 +30,69 @@
 
 7. **Task Execution**: If further actions are required, `useIBrain` may create new tasks for execution. These tasks are managed by the Task Manager and executed as per the tool's logic.
 
-8. **Completion**: The process concludes with the completion of tasks and the execution of the determined actions. There is no direct communication back to `useIBrain`; actions are carried out through tasks and events.
+8. **Task Wait (Optional)**: If a task requires user feedback or input, it enters a waiting state. During this state, feedback events may be emitted to tools, allowing them to interact with the user or wait for further instructions.
+
+9. **Task Feedback (Optional)**: After receiving user feedback or completing any necessary waiting period, the task resumes processing. Feedback events may be emitted to update the task status or provide additional information to tools.
+
+10. **Completion**: The process concludes with the completion of tasks and the execution of the determined actions. There is no direct communication back to `useIBrain`; actions are carried out through tasks and events.
 
 ```plantuml
 @startuml
 !theme hacker
-participant User
+participant MicroApp
 participant "useIBrain" as IBrain
+participant "useBrainStack" as BrainStack
+participant "useMicroBrainStack" as MicroBrainStack
+participant "Task" as Task
 participant "Task Manager" as TaskMgr
-participant "Tool" as Tool
 participant "AI Language Model" as AILM
+participant "Tool" as Tool
 
 == Initialization ==
-User -> IBrain: Initialize with API key and AI integration
+MicroApp -> IBrain: Initialize\n(API key, AI integration)
 
 == Dynamic Sensory Input Registration ==
-IBrain -> IBrain: Register sensory inputs\n(addSensoryInput)
+IBrain -> BrainStack: Register sensory inputs\n(addSensoryInput)
 
 == Event Handling ==
-User -> IBrain: Trigger event (e.g., "communication.user.new")
+BrainStack -> IBrain: Trigger event (e.g., "communication.user.new")
 
 == Contextual Processing ==
-IBrain -> IBrain: Craft prompt/query\n(includes context, history, tools)
-
-== AI Processing ==
-IBrain -> AILM: Process prompt/query
-AILM -> IBrain: Return response
-
-== Decision Making and Tool Guidance ==
-IBrain -> Tool: Determine next action based on AILM response and tools
-activate Tool
-Tool -> TaskMgr: Optionally create new tasks for further actions
-Tool -> Tool: Emit events for actions like speak, re-engage, etc.
-deactivate Tool
+IBrain -> IBrain: Craft prompt/query\n(includes context, history, tools, micro awareness, macro awareness)
+activate Task
+IBrain -> Task: Create Task AI Request
+IBrain -> TaskMgr: AddAsyncTask
 
 == Task Execution ==
-TaskMgr -> Tool: Execute tasks (if any) as per tool's logic
+TaskMgr -> Task: Enqueue Pending State
+TaskMgr -> Task: Active State
+
+== AI Processing ==
+Task -> AILM: Process prompt/query
+AILM -> Task: Return response
+
+== Decision Making and Tool Guidance ==
+Task -> Task: Process Tool Call
+
+== Tool Execution ==
 activate Tool
+Tool -> TaskMgr: Optionally create new tasks for further actions
+Tool -> MicroBrainStack: Emit micro action events
+Tool -> BrainStack: Emit macro action events
+
+== Task Wait <<Optional>> ==
+TaskMgr -> Task: Waiting_User State
+MicroBrainStack -> Tool: Emit feedback event <<Optional>>
+BrainStack -> Tool: Emit feedback event <<Optional>>
+
+== Task Feedback <<Optional>> ==
+TaskMgr -> Task: Processing State
 deactivate Tool
 
 == Completion ==
-Tool -> IBrain: Completion (No direct communication; actions are through tasks and events)
-
+Task -> TaskMgr: Final State
+deactivate Task
 @enduml
-
 ```
 
 ## State Management
