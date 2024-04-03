@@ -109,6 +109,97 @@ Text2Speech -> User : Synthesizes response back to user \n\n12. User Receives AI
   - iBrain requests additional information.
   - Depending on the user's next action, this path can branch into the following scenarios.
 
+##### Lifecycle
+
+![](https://cdn-0.plantuml.com/plantuml/dpng/dLJ1RjGm4BtxAuOzjT8sY4fmM5L5eIfYfIvKxI8kbP19PhDMT-rWEoq1yU-CFKHnOd7X5e_VFBzvpyuBlySZmbvMZsY5QANrgbAjr1u-ExIJmg9pUDyYLllpBVxm2v0EadM6lJB7OwTL9RqoUYErRD36fh31w_o0zJihbOum_fmYjj8zfbHntSneoZNSIDrqX8ADgV4GeUNwPfCT5uHl3KyHKQ5mpki9UACgQygspHYYo7jF1iR-SPaX8yKCFglbmmvJphUCuQd2Xn0XApYxJEE05HbX4NhJ0OLiyUq27lI3VbL0HA-ryafwTFJbqSegf2GI0k9BaoA-wwEYenr3F44AYwuxUFWL5h-P_xm09ZdpvYpot5fJeNDADq8CDWPopdS5hEIWVkA3FYblr_28_H8eH4N26XklpwaG3AV6nECLt66Z7Ea7XzePsrDJstb7JBAkxxcs3gLJCRQbfs-jQi9u-8Hax0aMJR64HPNUtOB2iuN6vyKe8pFd3hztw3mqw3-GeY0bsF6w01Kx1XlGmKTyXidZ64c72xs2igxZ8hAyAVZxoc9iW9snmQ7KMkP8HYEqt7behJcs_YMfiptPedHrw6fIKHaTObl2dkKkmTDTSaiuXen0FakB6bqeo4dXL8JByYGzHb4pyU5O7FP8us3CFsOiNQ-hI2F-baUYQqsT7S8jwff61ChEOmuhWnhaNMQXlVZSLuD14nD4s1hRxz1tLeD5rnhj4WRUPWP-Q70b3mUHZ4yr4JVIgJwr8I92zb2n5Pe2zxJjOcwxpeO72Vpat40m_nVmUnlIY5Y-f6D73fOvE3ViYrIU_FmQ_mDis-nimiRXc1PsYFKtAZCbN5mC8rvUYlzg6ZHbDeynrpYncLicFhzNH9QX-Kx-0G00)
+
+##### Lifecycle Steps
+
+1. **User Initiates Interaction**: The interaction begins with the user initiating communication, either through voice or text, by asking, "Are you there?"
+
+2. **Speech-to-Text Processing**: The user's speech input is converted into text using the speech-to-text processing module.
+
+3. **Initialize MicroApp**: The MicroApp initializes and establishes communication with the iBrain system, providing necessary API keys and integration details.
+
+4. **Register Sensory Inputs**: The iBrain system registers sensory inputs with the BrainStack, enabling it to handle incoming communication events.
+
+5. **Emitting New User Communication Event**: Upon receiving the transcribed text, the Communication Manager emits a new communication event to signal the arrival of a new user message.
+
+6. **iBrain Processes New Communication**: The iBrain system processes the new communication event, which includes requesting communication history to understand the context of the interaction.
+
+7. **Task Creation for AI Processing**: Based on the processed communication and context, iBrain creates a new task for AI processing, encapsulating the logic for querying the AI Language Model (AILM).
+
+8. **AI Processing**: The Task Manager enqueues the task and sends the user's query, along with any relevant context, to the AI Language Model for processing.
+
+9. **Decision Making and Tool Guidance**: After receiving the response from the AI Language Model, the Task processes any additional tool calls or actions needed based on the AI response.
+
+10. **Tool Execution**: If necessary, tools are executed to perform further actions based on the AI response. These actions could include creating new tasks for additional processing or emitting events to update system state.
+
+11. **Task Wait (Optional)**: If the task requires user input or feedback, it enters a waiting state, during which the system may prompt the user for additional information or clarification.
+
+12. **Task Feedback (Optional)**: Once the user provides input or feedback, the task processes the response and continues its execution.
+
+13. **Completion**: Finally, the task completes its execution, and the system updates its final state. This marks the end of the lifecycle for this particular task.
+
+This sequence illustrates how the system manages user interactions, processes them through various modules, and executes tasks based on the received input and context.
+
+```plantuml
+!theme hacker
+
+participant User
+participant "useSpeech2Text" as Speech2Text
+participant "useCommunicationManager" as CommManager
+participant "useIBrain" as IBrain
+participant "TaskManager" as TaskMgr
+participant "AI Language Model" as AILM
+participant "useTextToSpeech" as Text2Speech
+participant MicroApp
+participant "useBrainStack" as BrainStack
+participant "useMicroBrainStack" as MicroBrainStack
+participant "Task" as Task
+participant "Tool" as Tool
+
+User -> Speech2Text : "Are you there?" \n\n1. User Initiates Interaction
+Speech2Text -> CommManager : Emit "speech2text.result {text}" \n\n2. Speech-to-Text Processing
+
+MicroApp -> IBrain: Initialize\n(API key, AI integration)
+
+IBrain -> BrainStack: Register sensory inputs\n(addSensoryInput)
+BrainStack -> IBrain: Trigger event (e.g., "communication.user.new")
+
+IBrain -> CommManager : Request getHistory \n\n5. iBrain Processes New Communication
+IBrain -> TaskMgr: Add Task \n\n6. Task Creation for AI Processing
+
+IBrain -> IBrain: Craft prompt/query\n(includes context, history, tools, micro awareness, macro awareness)
+activate Task
+IBrain -> Task: Create Task AI Request
+IBrain -> TaskMgr: AddAsyncTask
+
+TaskMgr -> Task: Enqueue Pending State
+TaskMgr -> Task: Active State
+
+Task -> AILM: Process prompt/query
+AILM -> Task: Return response
+
+Task -> Task: Process Tool Call
+
+activate Tool
+Tool -> TaskMgr: Optionally create new tasks for further actions
+Tool -> MicroBrainStack: Emit micro action events
+Tool -> BrainStack: Emit macro action events
+
+TaskMgr -> Task: Waiting_User State
+MicroBrainStack -> Tool: Emit feedback event <<Optional>>
+BrainStack -> Tool: Emit feedback event <<Optional>>
+
+TaskMgr -> Task: Processing State
+deactivate Tool
+
+Task -> TaskMgr: Final State
+deactivate Task
+
+```
+
 #### 3. User Changes Subject
 - **Description**: Upon being asked for clarification, the user changes the subject or asks a new question.
 - **Flow**:
