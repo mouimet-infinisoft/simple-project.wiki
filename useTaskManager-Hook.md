@@ -19,7 +19,7 @@ State is managed using React's state hooks, with the following key pieces of inf
 ### Task States
 This diagram aims to provide a clear visualization of the task lifecycle, capturing the dynamic behavior of tasks as they move through different states in response to events, which is essential for designing and optimizing the task management system.
 
-![](https://cdn-0.plantuml.com/plantuml/dpng/VP6_JiGm3CPtFuLPaVe23EWAOaV0XXXwiRb6RP8gTf4Gujt9vJ2DL8dDVtx-x2yvY0vPrp33bOuS68_puAPkYluqAeoU63ai-ed4uh9VrAS8y7hzXbrtYuySoSSJtk3B81FsH4nWnGhav5YaOPxF-mgrTIfudy8oSsaOPuKTsHzJtZXBRUi_2DxnUyfykG2W65Tk3_m2H3FME_KV3FWRNBmCgrJH6bHfGAjkGmLuObc34Qr4aRUZ7Y99ExvlVWFO8_m1O5uiXmD7Ed_V3m00)
+![](https://cdn-0.plantuml.com/plantuml/dpng/LP3Dgi8m48NtynHpjnVw2fUM2rsxK5o8I9eCxT3yb6GgYFZkjg66kag-4-RZPEeaAihiBFp8G8wmiqgFrUYv7mG6DeJa9dcWeQGZJyB10y3bzufLzOS7yePz3x1TSjXeuJi1B6gXZV09Y3aeCuLZq9JILwJcHARWMR4ipxTJeWWl-9XRzihknF_1JPPaDzXq8Uxvo8x2B8LRnPRCgjnQhlMp5Y0VELW-2pLvisxf3G00)
 
 ### Definitions:
 - **Pending**: The initial state of a task after being added but before it starts processing.
@@ -35,23 +35,29 @@ This diagram aims to provide a clear visualization of the task lifecycle, captur
 !theme black-knight
 hide empty description
 
-[*] --> Pending : Task Added
-Pending --> Processing : Task Started
-Processing --> Completed : Task Completed
-Processing --> Aborted : Task Aborted
-Pending --> Aborted : Task Aborted Before Start
 
-state Processing {
-  [*] --> Active
-  Active --> Paused : Pause Task
-  Paused --> Active : Resume Task
-  Active --> [*] : Task Ends
-  Paused --> [*] : Task Ends
+[*] --> Pending
+
+Pending --> Active
+
+state Active {
+  state Pending
+  state Processing
+  state Paused
+  state Waiting_User
 }
 
-Completed --> [*]
-Aborted --> [*]
 
+state Final {
+  state Completed
+  state Aborted
+  state Timeout
+  state Failed
+}
+
+Active --> Final
+
+Final --> [*]
 @enduml
 ```
 ### Methods
