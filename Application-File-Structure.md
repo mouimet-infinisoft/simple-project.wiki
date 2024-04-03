@@ -31,6 +31,8 @@ This document outlines the file structure for a Next.js application that differe
       - createXYzTask.ts (Task for performing XYZ action)
     - tools/ (Tools used for executing specific actions)
       - page.tsx (Listing Page for Microapp Specific Tools)
+      - abstraction.ts (Tools Generic Abstraction)
+      - implementation.ts (Tools Implementation)
       - [tool]/ (Directory for each individual tool)
         - abstraction.ts (Abstraction of the tool's functionality)
         - implementation.ts (Implementation of the tool)
@@ -50,14 +52,14 @@ This document outlines the file structure for a Next.js application that differe
     - [category]/
       - route.ts (Serverless Function for Each API Category)
   - hooks/
-    - useAuth.ts (Authentication Hook)
-    - useBrainStack.ts (BrainStack Integration Hook)
-    - useSpeech2Text.ts 
-    - useText2Speech.ts 
-    - useTaskManager.ts 
-    - useCommunicationManager.ts
+    - useAuth.ts (Authentication Hook) (Hook for managing user authentication)
+    - useBrainStack.ts (BrainStack Integration Hook) (Hook for integrating with BrainStack for state management and event handling)
+    - useSpeech2Text.ts (Hook for converting speech input to text)
+    - useText2Speech.ts (Hook for synthesizing text to speech)
+    - useTaskManager.ts (Hook for managing tasks)
+    - useCommunicationManager.ts (Hook for managing communication with external services)
   - factories/
-    - createUseIBrain.ts
+    - createUseIBrain.ts (Factory function for initializing useIBrain hook) (Factory function to create the useIBrain hook with necessary configuration)
   - components/
     - ... (Reusable UI Components)
   - contexts/
