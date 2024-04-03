@@ -19,7 +19,7 @@ State is managed using React's state hooks, with the following key pieces of inf
 ### Task States
 This diagram aims to provide a clear visualization of the task lifecycle, capturing the dynamic behavior of tasks as they move through different states in response to events, which is essential for designing and optimizing the task management system.
 
-![](https://cdn-0.plantuml.com/plantuml/dpng/VP7FIWGn3CRlUOfu5VO5FCYEubtKctWOcq-dxBOTceuWuhlRxHgdCE0jVtxvag_TQnbpMSAHBig409v6Tq2coGiOOIwVB52N_LnyYaJFbo-ysrtpFQBu-CvN_3JgWGSH25cn0Javg7RCusbJfTPE0szJc8-e3UEii267rvHNpbBR-W_2DtXB6USBYAhbWlx0Bs8sOuCh_WF4ly7PoxXe4sr1aoQswZfKWGVe4epe9Qgy7NKNHVlnRVERo1xX3o3pOZdj4UNqSJy0)
+![](https://cdn-0.plantuml.com/plantuml/dpng/VP6_JiGm3CPtFuLPaVe23EWAOaV0XXXwiRb6RP8gTf4Gujt9vJ2DL8dDVtx-x2yvY0vPrp33bOuS68_puAPkYluqAeoU63ai-ed4uh9VrAS8y7hzXbrtYuySoSSJtk3B81FsH4nWnGhav5YaOPxF-mgrTIfudy8oSsaOPuKTsHzJtZXBRUi_2DxnUyfykG2W65Tk3_m2H3FME_KV3FWRNBmCgrJH6bHfGAjkGmLuObc34Qr4aRUZ7Y99ExvlVWFO8_m1O5uiXmD7Ed_V3m00)
 
 ### Definitions:
 - **Pending**: The initial state of a task after being added but before it starts processing.
@@ -32,6 +32,7 @@ This diagram aims to provide a clear visualization of the task lifecycle, captur
 
 ```plantuml
 @startuml
+!theme black-knight
 hide empty description
 
 [*] --> Pending : Task Added
