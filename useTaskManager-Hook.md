@@ -16,6 +16,43 @@ State is managed using React's state hooks, with the following key pieces of inf
 - **tasks**: An array of tasks, each with its state and control mechanisms.
 - **taskHistory**: A record of completed, aborted, or failed tasks for audit and debugging purposes.
 
+### Task States
+This diagram aims to provide a clear visualization of the task lifecycle, capturing the dynamic behavior of tasks as they move through different states in response to events, which is essential for designing and optimizing the task management system.
+
+![](https://cdn-0.plantuml.com/plantuml/dpng/VP7FIWGn3CRlUOfu5VO5FCYEubtKctWOcq-dxBOTceuWuhlRxHgdCE0jVtxvag_TQnbpMSAHBig409v6Tq2coGiOOIwVB52N_LnyYaJFbo-ysrtpFQBu-CvN_3JgWGSH25cn0Javg7RCusbJfTPE0szJc8-e3UEii267rvHNpbBR-W_2DtXB6USBYAhbWlx0Bs8sOuCh_WF4ly7PoxXe4sr1aoQswZfKWGVe4epe9Qgy7NKNHVlnRVERo1xX3o3pOZdj4UNqSJy0)
+
+### Definitions:
+- **Pending**: The initial state of a task after being added but before it starts processing.
+- **Processing**: Represents an active state where the task is being executed. It can transition to:
+  - **Active**: The default sub-state of processing.
+  - **Paused**: Indicates the task has been paused. It can either be resumed back to Active or end from this state.
+- **Completed**: The state reached when a task finishes its execution successfully.
+- **Aborted**: Indicates the task was aborted before completion. This can happen from either the Pending or Processing states.
+- **Transitions**: Include task addition, start, completion, abortion, pausing, and resuming.
+
+```plantuml
+@startuml
+hide empty description
+
+[*] --> Pending : Task Added
+Pending --> Processing : Task Started
+Processing --> Completed : Task Completed
+Processing --> Aborted : Task Aborted
+Pending --> Aborted : Task Aborted Before Start
+
+state Processing {
+  [*] --> Active
+  Active --> Paused : Pause Task
+  Paused --> Active : Resume Task
+  Active --> [*] : Task Ends
+  Paused --> [*] : Task Ends
+}
+
+Completed --> [*]
+Aborted --> [*]
+
+@enduml
+```
 ### Methods
 - **addTask(description, executeFn, options)**: Adds a task with advanced control options.
   - **Parameters**:
