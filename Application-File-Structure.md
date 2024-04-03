@@ -14,12 +14,28 @@ This document outlines the file structure for a Next.js application that differe
       - page.tsx (Listing Page for Tools)
       - [toolName]/
         - page.tsx (Specific Tool Detail Page)
-    - microapp/
-      - [microappName]/
-        - page.tsx (Microapp Specific Page)
-        - layout.tsx (Microapp Specific Layout)
-        - tools/
-          - page.tsx (Listing Page for Microapp Specific Tools)
+ - microapp/
+  - [microappName]/ (Name of the specific microapp)
+    - page.tsx (Microapp Specific Page) (Main page component for the microapp)
+    - layout.tsx (Microapp Specific Layout) (Layout component for the microapp)
+    - components/ (Reusable components specific to the microapp)
+      - MicroappComponent1.tsx
+      - MicroappComponent2.tsx
+    - hooks/ (Custom hooks used within the microapp)
+      - useIBrain.ts (Hook for interacting with the iBrain system)
+      - useMicroBrainStack.ts (Hook for managing microapp-specific BrainStack)
+      - useMicroPromptBuilder.ts (Hook for building prompts within the microapp)
+    - tasks/ (Tasks used for managing asynchronous operations)
+      - createAIRequestTask.ts (Task for creating AI requests)
+      - createTalkTask.ts (Task for initiating communication)
+      - createXYzTask.ts (Task for performing XYZ action)
+    - tools/ (Tools used for executing specific actions)
+      - page.tsx (Listing Page for Microapp Specific Tools) (Main page for listing tools)
+      - [tool]/ (Directory for each individual tool)
+        - abstraction.ts (Abstraction of the tool's functionality)
+        - implementation.ts (Implementation of the tool)
+        - ui/ (Page specific to the tool)
+          - page.tsx
   - api/
     - [category]/
       - route.ts (Serverless Function for Each API Category)
