@@ -1,69 +1,59 @@
-### Overview
+## Overview
+`useIBrain` is a sophisticated, generic React hook designed for seamless integration with AI capabilities, leveraging OpenAI's language models. It orchestrates dynamic interactions with AI, processing user inputs, navigating complex decision-making processes, and executing actions within a structured framework of tools and tasks. Its standout feature is the ability to dynamically adapt to different microapps within the ecosystem, enabling customized AI interactions based on specific domain requirements.
 
-`useIBrain` is a sophisticated React hook designed for applications that require deep integration with AI capabilities, specifically utilizing OpenAI's language models. It facilitates dynamic interaction with AI to process user inputs, manage complex decision-making processes, and execute actions through a structured system of tools and tasks.
+## Responsibilities
+- **Dynamic AI Communication**: Facilitates real-time interactions with AI models to process user inputs, ensuring contextually relevant and coherent responses.
+- **Adaptive Task Management**: Dynamically manages tasks by breaking down complex requests into actionable steps using a mix of predefined and AI-recommended tools.
+- **Event-Driven Modular Workflow**: Leverages BrainStack to emit and listen for events, enabling a modular system that updates in real-time based on AI insights and task outcomes.
+- **Customizable Tool Invocation**: Allows dynamic invocation of tools based on AI recommendations, tailored to the specific needs of each microapp within the ecosystem.
 
-### Responsibilities
-
-- **AI Communication**: Interacts with AI models to process and interpret user inputs, leveraging a context-aware approach for coherent dialogue management.
-- **Complex Task Management**: Breaks down complex requests into manageable tasks, utilizing a combination of predefined tools and dynamic AI recommendations.
-- **Event-Driven Workflow**: Utilizes BrainStack for emitting and listening to events, enabling a reactive system that updates in real-time based on AI insights and task completions.
-- **Dynamic Tool Invocation**: Dynamically invokes tools based on AI recommendations, facilitating a wide range of actions from data fetching to executing commands.
-
-### Dependencies
-
+## Dependencies
 - **OpenAI SDK**: Essential for interactions with OpenAI's language models.
-- **BrainStack**: Utilized for state management, event handling, and facilitating communication between different parts of the application.
+- **BrainStack**: Employed for state management, event handling, and facilitating seamless communication across the application.
 
-### State Management
+## State Management
+`useIBrain` does not directly manipulate state but interacts with the global state managed by BrainStack. This interaction includes reading context for AI processing and responding to state changes triggered by tool executions.
 
-While `useIBrain` itself does not maintain internal state, it interacts closely with the application's global state managed by BrainStack. This interaction includes reading context for AI processing, updating the state based on task progress, and responding to state changes triggered by tool executions.
-
-### Methods
+## Methods
+`useIBrain` provides a method `addSensoryInput` for dynamically registering sensory inputs associated with specific events and actions within a microapp context.
 
 ```typescript
-interface IBrainArgs {
-  message: string;
-  tools: Tool[];
-  context: CommunicationHistory;
-}
-
-const useIBrain = (apiKey: string, aiIntegration: 'openai' | 'togetherai'): {
-  hear: (args: IBrainArgs) => Promise<void>;
-  think: (args: IBrainArgs) => Promise<void>;
-  talk: (args: IBrainArgs) => Promise<void>;
-}
+addSensoryInput(input: TIBrainAddSensoryInput<ActionType, EventType>): void;
 ```
 
-- **hear(args: IBrainArgs)**: Prepares the AI for processing by accepting user input and relevant context, emitting events to indicate the start of processing.
-- **think(args: IBrainArgs)**: Analyzes the input within the given context to determine the best course of action, potentially invoking tools and updating tasks based on AI recommendations.
-- **talk(args: IBrainArgs)**: Communicates outcomes, decisions, or next steps back to the user, further emitting events to update the application state or trigger additional actions.
+## Events
+`useIBrain` emits and listens for a variety of events within the BrainStack ecosystem to facilitate communication between the AI model, the application, and the user.
 
-### Events
+## Data Structures
+- **TIBrainInput**: Configuration for initializing `useIBrain`.
+- **TIBrainOutput**: The output interface of the `createUseIBrain` factory function.
+- **TIBrainAddSensoryInput**: Defines the sensory input configuration.
 
-`useIBrain` emits and listens for a variety of events within the BrainStack ecosystem:
-
-- **ibrain.speak**: Emitted when iBrain speaks.
-
-### Data Structures
-
-- **Tool**: Defined in the tool specification document, representing reusable functions that can be invoked by the AI.
-- **Communication**: Captures messages within the interaction history, including the sender, content, and timestamp.
-
-### Integration Points
-
+## Integration Points
 - **BrainStack**: For managing state and events, crucial for orchestrating complex workflows and AI interactions.
-- **Task Manager**: Utilizes tasks for breaking down complex requests into actionable items, managed through the use of BrainStack.
+- **Microapps**: Each microapp can utilize `useIBrain` to define its interaction model with the AI based on its domain-specific needs.
 
-### Error Handling
-
+## Error Handling
 Implements robust error handling for AI interactions, tool invocations, and task management, utilizing BrainStack's event system for broadcasting errors and managing fallbacks.
 
-### Performance Considerations
-
+## Performance Considerations
 Optimizes performance by efficiently managing events, minimizing unnecessary state updates, and leveraging BrainStack's optimized state management capabilities.
 
-### Examples
+## Examples
+Due to the complexity and integration depth of `useIBrain`, example usage will primarily focus on initializing the hook with necessary parameters (API key, AI integration choice), and demonstrating basic interaction patterns (hearing, thinking, talking) within a React component.
 
-Due to the complexity and integration depth of `useIBrain`, example usage will primarily focus on initializing the hook with necessary parameters (API key, AI integration choice), and demonstrating basic interaction patterns (hearing, thinking, talking) within a React component. Detailed examples will be provided in the full documentation.
+```typescript
+// Example initialization and usage of useIBrain for a microapp
+const microAppIBrain = createUseIBrain<ActionType, EventType>({
+  apiKey: "your-api-key",
+  aiIntegration: "openai",
+});
 
-This refined documentation for `useIBrain` emphasizes its role in leveraging AI for complex problem-solving, integrating closely with BrainStack for state and event management, and utilizing a structured approach to task and tool management within React applications.
+microAppIBrain.addSensoryInput({
+  eventType: "communication.user.new",
+  actionType: "hear",
+  tools: [/* Array of tools relevant to this microapp */],
+});
+```
+
+This specification outlines the dynamic and modular approach of `useIBrain` in integrating AI capabilities into microapps, enhancing the system's adaptability and intelligence across different domains.
