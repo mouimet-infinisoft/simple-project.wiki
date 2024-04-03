@@ -22,13 +22,18 @@ This diagram aims to provide a clear visualization of the task lifecycle, captur
 ![](https://cdn-0.plantuml.com/plantuml/dpng/LP3Dgi8m48NtynHpjnVw2fUM2rsxK5o8I9eCxT3yb6GgYFZkjg66kag-4-RZPEeaAihiBFp8G8wmiqgFrUYv7mG6DeJa9dcWeQGZJyB10y3bzufLzOS7yePz3x1TSjXeuJi1B6gXZV09Y3aeCuLZq9JILwJcHARWMR4ipxTJeWWl-9XRzihknF_1JPPaDzXq8Uxvo8x2B8LRnPRCgjnQhlMp5Y0VELW-2pLvisxf3G00)
 
 ### Definitions:
-- **Pending**: The initial state of a task after being added but before it starts processing.
-- **Processing**: Represents an active state where the task is being executed. It can transition to:
-  - **Active**: The default sub-state of processing.
-  - **Paused**: Indicates the task has been paused. It can either be resumed back to Active or end from this state.
-- **Completed**: The state reached when a task finishes its execution successfully.
-- **Aborted**: Indicates the task was aborted before completion. This can happen from either the Pending or Processing states.
-- **Transitions**: Include task addition, start, completion, abortion, pausing, and resuming.
+- **Pending**: Represents a task that has been added to the system but hasn't started yet. It transitions back to itself when a task is added.
+- **Active**: A composite state representing different stages of task execution:
+  - **Pending**: Sub-state indicating the task hasn't started yet.
+  - **Processing**: Sub-state indicating the task is in progress.
+  - **Paused**: Sub-state indicating the task is paused.
+  - **Waiting_User**: Sub-state indicating the task is waiting for user input.
+- **Final**: Represents the final states a task can reach:
+  - **Completed**: Task completed successfully.
+  - **Aborted**: Task aborted before completion.
+  - **Timeout**: Task timed out.
+  - **Failed**: Task failed for some reason.
+
 
 ```plantuml
 @startuml
