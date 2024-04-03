@@ -30,12 +30,22 @@ This document outlines the file structure for a Next.js application that differe
       - createTalkTask.ts (Task for initiating communication)
       - createXYzTask.ts (Task for performing XYZ action)
     - tools/ (Tools used for executing specific actions)
-      - page.tsx (Listing Page for Microapp Specific Tools) (Main page for listing tools)
+      - page.tsx (Listing Page for Microapp Specific Tools)
       - [tool]/ (Directory for each individual tool)
         - abstraction.ts (Abstraction of the tool's functionality)
         - implementation.ts (Implementation of the tool)
-        - ui/ (Page specific to the tool)
-          - page.tsx
+        - page.tsx (Main page for the tool)
+        - feedback/ 
+          - page.tsx (User Feedback UI Page)
+        - crud/ (Optional CRUD Pattern for tool)
+          - [id]/
+            - page.tsx (Item Page)
+          - list/
+            - page.tsx (List Page)
+          - add/
+            - page.tsx (Create Page)
+          - remove/
+            - page.tsx (Delete Page)
   - api/
     - [category]/
       - route.ts (Serverless Function for Each API Category)
