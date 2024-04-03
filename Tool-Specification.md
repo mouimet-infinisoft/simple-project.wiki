@@ -51,6 +51,31 @@ A generic type for the execution function of a tool, accepting arguments of type
 
 ### `ToolDefinition<TArgs, TResult>`
 
+```typescript
+interface ToolParameters {
+  [key: string]: {
+    type: string;
+    description: string;
+    enum?: string[];
+  };
+}
+
+interface ToolFunctionArgs<T> {
+  [key: string]: T;
+}
+
+type ToolFunction<TArgs, TResult> = (args: TArgs) => Promise<TResult>;
+
+interface ToolDefinition<TArgs, TResult> {
+  name: string;
+  description: string;
+  parameters: ToolParameters;
+  requiredParameters: (keyof ToolParameters)[];
+  execute: ToolFunction<TArgs, TResult>;
+}
+
+```
+
 Represents a complete tool definition, including its name, description, parameters, required parameters, and the execution function.
 
 ## Examples
